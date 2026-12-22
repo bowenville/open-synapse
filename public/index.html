@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open Synapse</title>
+<style>
+  :root { --bg:#f7f7f5; --panel:#fff; --text:#1d1d1f; --muted:#6b6b70; --line:#e3e3e0; --accent:#2f6fde; --me:#e8f0fd; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#121214; --panel:#1b1b1f; --text:#ececef; --muted:#9a9aa2; --line:#2c2c32; --accent:#6b9cff; --me:#1e2a44; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); height:100vh; display:flex; }
+  button, input, textarea { font:inherit; color:inherit; }
+  button { cursor:pointer; border:1px solid var(--line); background:var(--panel); border-radius:8px; padding:7px 12px; }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  input, textarea { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:9px 11px; width:100%; }
+  #auth { margin:auto; width:min(360px, 92vw); display:flex; flex-direction:column; gap:10px; }
+  #auth h1 { margin:0 0 4px; font-size:22px; }
+  #app { display:none; flex:1; min-width:0; }
+  aside { width:260px; border-right:1px solid var(--line); display:flex; flex-direction:column; background:var(--panel); }
+  aside header { padding:12px; display:flex; gap:8px; }
+  aside nav { overflow:auto; flex:1; }
+  aside nav a { display:block; padding:8px 14px; color:var(--text); text-decoration:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  aside nav a.active, aside nav a:hover { background:var(--me); }
+  aside footer { padding:10px 12px; border-top:1px solid var(--line); display:flex; gap:6px; flex-wrap:wrap; }
+  main { flex:1; display:flex; flex-direction:column; min-width:0; }
+  #log { flex:1; overflow:auto; padding:20px 16px; }
+  .msg { max-width:760px; margin:0 auto 14px; padding:10px 14px; border-radius:12px; white-space:pre-wrap; word-wrap:break-word; }
+  .msg.user { background:var(--me); }
+  .msg.assistant { background:var(--panel); border:1px solid var(--line); }
+  .msg img { max-width:100%; border-radius:8px; margin-top:8px; display:block; }
+  .status { color:var(--muted); font-size:13px; }
+  form#send { display:flex; gap:8px; padding:12px 16px; border-top:1px solid var(--line); max-width:792px; width:100%; margin:0 auto; }
+  form#send textarea { resize:none; height:46px; }
+  #memories { display:none; position:fixed; inset:0; background:rgba(0,0,0,.4); }
+  #memories > div { background:var(--panel); width:min(720px,94vw); max-height:84vh; margin:6vh auto; border-radius:12px; display:flex; flex-direction:column; }
+  #memories header { padding:12px 16px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); }
+  #memlist { overflow:auto; padding:8px 16px; }
+  .mem { border-bottom:1px solid var(--line); padding:8px 0; display:flex; gap:10px; align-items:flex-start; }
+  .mem div { flex:1; white-space:pre-wrap; font-size:14px; }
+  .mem small { color:var(--muted); display:block; }
+  .err { color:#d33; font-size:14px; min-height:1em; }
+  @media (max-width: 720px) { aside { display:none; } }
+</style>
+</head>
+<body>
+<section id="auth">
+  <h1>Open Synapse</h1>
+  <div class="status">An assistant that remembers.</div>
+  <input id="email" type="email" placeholder="Email" autocomplete="email">
+  <input id="password" type="password" placeholder="Password (8+ characters)" autocomplete="current-password">
+  <input id="name" placeholder="Your name (new accounts)">
+  <div style="display:flex; gap:8px"><button class="primary" id="login">Sign in</button><button id="register">Create account</button></div>
+  <div class="err" id="autherr"></div>
+</section>
+
+<section id="app">
+  <aside>
+    <header><button class="primary" id="new" style="flex:1">New chat</button></header>
+    <nav id="convs"></nav>
+    <footer>
+      <button id="showmem">Memories</button>
+      <label><button id="uploadbtn">Upload doc</button><input id="file" type="file" accept=".pdf,.txt,.md,.csv,.json" hidden></label>
+      <button id="logout">Sign out</button>
+    </footer>
+  </aside>
+  <main>
+    <div id="log"></div>
+    <form id="send"><textarea id="input" placeholder="Message"></textarea><button class="primary">Send</button></form>
+  </main>
+</section>
+
+<section id="memories"><div>
+  <header><strong>What I remember</strong><button id="closemem">Close</button></header>
+  <div id="memlist"></div>
+</div></section>
+
+<script src="app.js"></script>
+</body>
+</html>

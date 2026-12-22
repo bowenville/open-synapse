@@ -1,0 +1,39 @@
+# Quick start (see the README's Docker section):
+#   mkdir -p synapse-home
+#   docker compose run --rm synapse setup          # answers questions, writes ./synapse-home
+#   docker compose up -d                           # http://localhost:8080
+#   docker compose exec synapse synapse chat
+#
+# Port 8080 taken?   SYNAPSE_PORT=8093 docker compose up -d
+# A model server on this machine is http://host.docker.internal:11434/v1 from inside the container.
+services:
+  synapse:
+    build: .
+    image: open-synapse
+    # Published on this machine only. To reach it from your network use Tailscale, or change to
+    # "${SYNAPSE_PORT:-8080}:8080" (all interfaces) knowing anyone on the network can reach the login page.
+    ports: ["127.0.0.1:${SYNAPSE_PORT:-8080}:8080"]
+    # Run as you, so the files in ./synapse-home are yours (not root's).
+    user: "${UID:-1000}:${GID:-1000}"
+    environment:
+      SYNAPSE_PORT: ${SYNAPSE_PORT:-8080}     # only so messages can show your real port
+    volumes:
+      - ./synapse-home:/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    stdin_open: true
+    tty: true
+    restart: unless-stopped
+
+  # Optional: Postgres instead of SQLite. Uncomment, then in config.yaml set
+  #   database.url: postgres://synapse:synapse@postgres:5432/synapse
+  # postgres:
+  #   image: postgres:16
+  #   environment: { POSTGRES_USER: synapse, POSTGRES_PASSWORD: synapse, POSTGRES_DB: synapse }
+  #   volumes: [ "./synapse-home/postgres:/var/lib/postgresql/data" ]
+
+  # Optional: Qdrant for memory vectors. Uncomment, then set memory.store: qdrant and
+  #   memory.qdrantUrl: http://qdrant:6333
+  # qdrant:
+  #   image: qdrant/qdrant
+  #   volumes: [ "./synapse-home/qdrant:/qdrant/storage" ]

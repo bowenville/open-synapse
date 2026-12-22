@@ -1,0 +1,9 @@
+node_modules/
+data/
+synapse-home/
+config.json
+config.yaml
+.env
+_upstream/
+*.log
+.playwright-mcp/

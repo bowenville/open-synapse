@@ -1,0 +1,9 @@
+node_modules
+synapse-home
+data
+config.json
+config.yaml
+.env
+_upstream
+.git
+*.log

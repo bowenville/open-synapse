@@ -1,0 +1,103 @@
+# Open Synapse configuration
+# Written by `synapse setup`. Edit freely; run `synapse doctor` to check it.
+# Values like "env:NAME" are read from the environment or from .env in this folder.
+
+# ── Model (chat) ────────────────────────────────────────────────────────────
+# Any OpenAI-compatible endpoint. The URL must end in /v1.
+#   Ollama      http://localhost:11434/v1
+#   llama.cpp   http://localhost:8080/v1
+#   LM Studio   http://localhost:1234/v1
+#   OpenRouter  https://openrouter.ai/api/v1   (needs LLM_API_KEY in .env)
+inference:
+  baseUrl: "http://localhost:11434/v1"
+  model: "qwen3:8b"
+  apiKey: env:LLM_API_KEY
+  temperature: 0.7
+  maxToolRounds: 4          # tool calls (search, images, memory) allowed per reply
+  timeoutMs: 180000
+
+# ── Embeddings (memory search) ──────────────────────────────────────────────
+# local:    runs in-process, nothing else needed (downloads ~140 MB once)
+# endpoint: use your model server's /v1/embeddings, e.g. Ollama with nomic-embed-text
+#           (set baseUrl and model). Changing this later? Run `synapse reindex`.
+embeddings:
+  mode: local
+  model: nomic-ai/nomic-embed-text-v1.5
+
+# ── Database ────────────────────────────────────────────────────────────────
+#   sqlite:data/synapse.db                     default, a single file in this folder
+#   postgres://user:pass@host:5432/synapse     or "env:DATABASE_URL"
+database:
+  url: "sqlite:data/synapse.db"
+
+# ── Memory ──────────────────────────────────────────────────────────────────
+# store: sqlite (vectors in the database, fine for personal use) or qdrant (+ qdrantUrl)
+memory:
+  store: "sqlite"
+  qdrantUrl: null
+  topK: 8                   # memories given to the model per message
+  minScore: 0.45            # similarity cut-off (0-1)
+  halfLifeDays: 90          # a memory this old counts half as much as a new one
+
+# ── Images ──────────────────────────────────────────────────────────────────
+# provider: none | comfyui | openrouter | openai
+# comfyui:    url = your ComfyUI; workflow is a "Save (API Format)" file using the placeholders
+#             {{prompt}} {{negative}} {{seed}} {{width}} {{height}} {{checkpoint}}
+# openrouter: model = an image model, e.g. google/gemini-2.5-flash-image; key in IMAGES_API_KEY
+#             (can be the same OpenRouter key as LLM_API_KEY)
+# openai:     url = an OpenAI-compatible /v1 base, model e.g. gpt-image-1, key in IMAGES_API_KEY
+images:
+  provider: "none"
+  url: "http://localhost:8188"
+  model: null
+  apiKey: env:IMAGES_API_KEY
+  workflow: workflows/sdxl-basic.json
+  checkpoint: "sd_xl_base_1.0.safetensors"
+  width: 1024
+  height: 1024
+
+# Photo editing ("make the sky a sunset" on a photo). openrouter/openai: works with the model above.
+# comfyui: export an edit workflow with "Save (API Format)" that uses {{image}} (the user's photo)
+#          and {{prompt}} (the instruction), and point editWorkflow at it. null = no editing.
+  editWorkflow: null
+
+# ── Photos (reading them) ───────────────────────────────────────────────────
+# Photo questions ("what plant is this?") need a model that takes images. auto asks your model
+# server; the chat model is used unless you name a separate vision model on the same server.
+vision:
+  enabled: auto             # auto | true | false
+  model: null               # e.g. "qwen2.5vl:7b" or "gemma3:12b" when the chat model can't see
+
+# ── Speech (reading replies aloud, spoken translations) ─────────────────────
+# Any OpenAI-compatible /v1/audio/speech server, e.g. Kokoro-FastAPI:
+#   docker run -p 8880:8880 ghcr.io/remsky/kokoro-fastapi-cpu
+# null = off (the app then hides read-aloud).
+voice:
+  ttsUrl: null              # e.g. "http://localhost:8880"
+  model: kokoro
+  defaultVoice: af_heart
+
+# ── Web search ──────────────────────────────────────────────────────────────
+# provider: none | brave (key in BRAVE_API_KEY) | searxng (+ searxngUrl)
+search:
+  provider: "none"
+  searxngUrl: null
+
+# ── Assistant ───────────────────────────────────────────────────────────────
+assistant:
+  name: "Synapse"
+  historyTurns: 12          # recent turns of the current chat sent with each message
+  systemPrompt: >-
+    You are a helpful personal assistant with long-term memory. Use what you
+    remember about the user when it is relevant, and say so plainly when you
+    do not know something.
+
+# ── Web app / API server (`synapse serve`) ──────────────────────────────────
+server:
+  port: 8080
+  host: 0.0.0.0
+  corsOrigins: []           # e.g. ["https://my-app.example.com"] for a separate front end
+
+auth:
+  allowRegistration: true   # set false once your accounts exist
+  tokenTtlDays: 30

@@ -1,0 +1,43 @@
+{
+  "name": "open-synapse",
+  "version": "0.1.0",
+  "description": "Self-hostable AI assistant server with long-term memory. Bring your own model.",
+  "type": "module",
+  "main": "src/server.js",
+  "license": "AGPL-3.0-only",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node bin/synapse.js serve",
+    "chat": "node bin/synapse.js chat",
+    "setup": "node bin/synapse.js setup",
+    "doctor": "node bin/synapse.js doctor",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "^4.3.1",
+    "bcryptjs": "^2.4.3",
+    "jsonwebtoken": "^9.0.2",
+    "unpdf": "^1.9.1",
+    "yaml": "^2.9.1"
+  },
+  "optionalDependencies": {
+    "pg": "^8.12.0"
+  },
+  "bin": {
+    "synapse": "bin/synapse.js"
+  },
+  "files": [
+    "LICENSE",
+    "README.md",
+    "SECURITY.md",
+    "bin",
+    "config.example.yaml",
+    "install.sh",
+    "public",
+    "scripts",
+    "src",
+    "workflows"
+  ]
+}
